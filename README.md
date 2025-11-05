@@ -1,4 +1,4 @@
-# 🛒 E-Commerce Store (React + Django + MySQL + Docker)
+# E-Commerce Store (React + Django + MySQL + Docker)
 
 The online store is running in a Docker environment and consists of three main components: Frontend (React), Backend (Django), and Database (MySQL).
 After a successful launch, users and administrators have access to the following interfaces:
