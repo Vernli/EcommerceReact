@@ -1,0 +1,59 @@
+version: '3.2'
+
+services:
+  malpka-mysql:
+    image: "mysql:5.7"
+    platform: linux/amd64
+    container_name: malpka-mysql
+    volumes:
+      - dbdata:/var/lib/mysql
+    ports:
+      - 3306:3306
+    ulimits:
+      nofile:
+        soft: "1024"
+        hard: "2048"
+    environment:
+      - MYSQL_ROOT_PASSWORD=rootmalpka
+      - MYSQL_DATABASE=malpka
+      - MYSQL_USER=malpka
+      - MYSQL_PASSWORD=malpka
+    command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci']
+    healthcheck:
+      test: mysqladmin ping -h malpka-mysql -u $$MYSQL_USER --password=$$MYSQL_PASSWORD
+      start_period: 5s
+      interval: 5s
+      timeout: 5s
+      retries: 55
+
+
+  malpka-app:
+    build: ./malpka-app
+    container_name: malpka-app
+    volumes:
+      - ./malpka-app:/app   
+    environment:
+      - DB_SERVER=malpka-mysql
+    ports:
+      - 8000:8000
+    links:
+      - malpka-mysql
+    depends_on:
+      malpka-mysql:
+        condition: service_healthy
+
+
+  malpka-fe:
+    build: ./malpka-fe
+    container_name: malpka-fe
+    volumes:
+      - /react/node_modules     
+      - ./malpka-fe:/react   
+    ports:
+      - 3000:3000
+    links:
+      - malpka-app
+
+
+volumes:
+  dbdata:
